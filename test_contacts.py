@@ -423,3 +423,37 @@ def test_corrupt_json(tmp_path):
     loaded_contacts = load_contacts(file_path)
 
     assert loaded_contacts == {}
+
+def test_valid_contact(tmp_path):
+    file_path = tmp_path / "contacts.json"
+
+    file_path.write_text("{ }")
+    
+    loaded_contacts = load_contacts(file_path)
+
+    assert loaded_contacts == {}
+
+def test_multiple_contacts(monkeypatch, tmp_path):
+    contacts.clear()
+    file_path = tmp_path / "contacts.json"
+
+    monkeypatch.setattr("contactBook4.save_contacts", lambda: save_contacts(file_path))
+
+    first_name = iter(["John Smith", "1234567890"])
+    monkeypatch.setattr("builtins.input", lambda _: next(first_name))
+    create_contact()
+
+    second_name = iter(["Mary Smith", "0987654321"])
+    monkeypatch.setattr("builtins.input", lambda _: next(second_name))
+    create_contact()
+
+    third_name = iter(["David Jones", "5555555555"])
+    monkeypatch.setattr("builtins.input", lambda _: next(third_name))
+    create_contact()
+
+    loaded_contacts = load_contacts(file_path)
+
+    assert len(loaded_contacts) == 3
+    assert loaded_contacts["john smith"] == "1234567890"
+    assert loaded_contacts["mary smith"] == "0987654321"
+    assert loaded_contacts["david jones"] == "5555555555"
