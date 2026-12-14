@@ -457,3 +457,21 @@ def test_multiple_contacts(monkeypatch, tmp_path):
     assert loaded_contacts["john smith"] == "1234567890"
     assert loaded_contacts["mary smith"] == "0987654321"
     assert loaded_contacts["david jones"] == "5555555555"
+
+def test_isolated_load(tmp_path):
+    contacts = {"john smith" : '1234567890',
+                "mary smith" : "0987654321",
+                "terry joe" : "5555555555"}
+
+    stringContacts = json.dumps(contacts)
+
+    file_path = tmp_path / "contacts.json"
+    
+    file_path.write_text(stringContacts)
+
+    loaded_contacts = load_contacts(file_path)
+
+    assert len(loaded_contacts) == 3
+    assert loaded_contacts['john smith'] == '1234567890'
+    assert loaded_contacts['mary smith'] == '0987654321'
+    assert loaded_contacts['terry joe'] == '5555555555'
